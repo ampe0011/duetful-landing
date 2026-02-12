@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duetful — Understand Your Conversations</title>
+  <meta name="description" content="Duetful records and analyzes couple conversations using relationship science. Improve communication, build a stronger connection.">
+  <meta property="og:title" content="Duetful — Understand Your Conversations">
+  <meta property="og:description" content="AI-powered relationship insights based on the Gottman framework.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://duetful.com">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #1a1a2e;
+      --bg-surface: #16213e;
+      --primary: #6C63FF;
+      --primary-light: #8B85FF;
+      --secondary: #FF6584;
+      --text: #ffffff;
+      --text-secondary: #a0a0b0;
+      --border: #2a2a4a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ─── Ambient particles ─────────────────────────────────────────── */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: rgba(108, 99, 255, 0.4);
+      border-radius: 50%;
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+    }
+
+    /* ─── Pages ─────────────────────────────────────────────────────── */
+    .page { display: none; flex: 1; }
+    .page.active { display: flex; flex-direction: column; }
+
+    /* ─── Hero ──────────────────────────────────────────────────────── */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-icon {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+    .logo-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: var(--primary);
+      border-right-color: var(--primary-light);
+      animation: spin 6s linear infinite;
+    }
+    .logo-ring-inner {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-bottom-color: var(--secondary);
+      border-left-color: #FF8FA3;
+      animation: spin 6s linear infinite reverse;
+    }
+    .logo-center {
+      position: absolute;
+      inset: 25px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 30px rgba(108, 99, 255, 0.2);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .app-name {
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      font-weight: 300;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 420px;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+      opacity: 0.7;
+    }
+
+    .store-badge {
+      transition: transform 0.2s, opacity 0.2s;
+      opacity: 0.9;
+    }
+    .store-badge:hover {
+      transform: scale(1.05);
+      opacity: 1;
+    }
+    .store-badge img {
+      height: 52px;
+    }
+
+    .coming-soon {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 0.6rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── Footer ────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+    footer a:hover { color: var(--primary-light); }
+    footer .sep {
+      color: var(--border);
+      margin: 0 0.75rem;
+      font-size: 0.7rem;
+    }
+
+    /* ─── Legal pages ───────────────────────────────────────────────── */
+    .legal-page {
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+    .legal-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .legal-header a {
+      color: var(--primary-light);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .legal-header a:hover { color: var(--text); }
+    .legal-header a::before { content: '← '; }
+
+    .legal-content {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem;
+      line-height: 1.7;
+    }
+    .legal-content h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .legal-content h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary-light);
+    }
+    .legal-content h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .legal-content p {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+    .legal-content strong { color: var(--text); }
+    .legal-content ul, .legal-content ol {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      padding-left: 1.5rem;
+    }
+    .legal-content li { margin-bottom: 0.4rem; }
+    .legal-content a {
+      color: var(--primary-light);
+      text-decoration: none;
+    }
+    .legal-content a:hover { text-decoration: underline; }
+    .legal-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+    .legal-content th, .legal-content td {
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .legal-content th { color: var(--text); font-weight: 600; }
+    .legal-meta {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      opacity: 0.7;
+    }
+    .legal-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* ─── Support page ──────────────────────────────────────────────── */
+    .support-box {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+    .support-box h1 { margin-bottom: 1rem; }
+    .support-box p {
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+    .support-email {
+      display: inline-block;
+      padding: 0.8rem 2rem;
+      background: var(--primary);
+      color: var(--text);
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .support-email:hover {
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    /* ─── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .app-name { font-size: 2.2rem; }
+      .tagline { font-size: 1rem; }
+      .legal-content { padding: 1.5rem; }
+      .legal-content h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- ─── Home ────────────────────────────────────────────────────── -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="logo-icon">
+        <div class="logo-ring"></div>
+        <div class="logo-ring-inner"></div>
+        <div class="logo-center">♡</div>
+      </div>
+      <h1 class="app-name">Duetful</h1>
+      <p class="tagline">Understand your conversations.</p>
+      <p class="subtitle">AI-powered relationship insights based on the Gottman framework. Record, reflect, reconnect.</p>
+      <!-- Replace with App Store link when live -->
+      <div class="coming-soon">Coming Soon to the App Store</div>
+    </div>
+    <footer>
+      <a href="#/privacy">Privacy Policy</a>
+      <span class="sep">•</span>
+      <a href="#/terms">Terms &amp; Conditions</a>
+      <span class="sep">•</span>
+      <a href="#/support">Support</a>
+    </footer>
+  </div>
+
+  <!-- ─── Privacy ─────────────────────────────────────────────────── -->
+  <div class="page" id="page-privacy">
+    <div class="legal-page">
+      <div class="legal-header"><a href="#/">Back</a></div>
+      <div class="legal-content">
+        <h1>Privacy Policy</h1>
+        <p class="legal-meta">Effective date: February 12, 2026</p>
+
+        <p>Duetful ("the App") is developed and operated by Peter Ambrozy, an independent developer based in the European Union. This Privacy Policy explains how the App collects, processes, and protects your information.</p>
+
+        <h2>1. What Duetful Does</h2>
+        <p>Duetful records conversations between couples, transcribes them, and analyzes communication patterns using established relationship science (the Gottman framework). The App provides health scores, highlights, and suggestions to help you communicate better.</p>
+
+        <h2>2. Data We Collect</h2>
+        <p>Duetful is designed to collect as little personal data as possible.</p>
+
+        <h3>2.1 Audio Recordings</h3>
+        <p>When you start a session, the App records audio using your device's microphone. This audio is transmitted securely (via HTTPS) to our server for processing, forwarded to OpenAI's Whisper API for transcription, and <strong>deleted immediately after transcription</strong> — we do not store audio files.</p>
+
+        <h3>2.2 Conversation Data</h3>
+        <p>After processing, we store the text transcript and communication analysis results (scores, highlights, suggestions). This data is accessible only to you.</p>
+
+        <h3>2.3 Anonymous Account Identifier</h3>
+        <p>Duetful uses anonymous authentication. A random unique identifier (UID) is generated when you first open the App. We do <strong>not</strong> collect your name, email, phone number, location, contacts, or device identifiers.</p>
+
+        <h3>2.4 What We Do NOT Collect</h3>
+        <ul>
+          <li>No personal information (name, email, phone)</li>
+          <li>No device identifiers or advertising IDs</li>
+          <li>No location data</li>
+          <li>No usage analytics or behavioral tracking</li>
+          <li>No cookies</li>
+        </ul>
+
+        <h2>3. How We Process Your Data</h2>
+        <ol>
+          <li>You record a conversation in the App</li>
+          <li>Audio is sent securely to Firebase Cloud Functions (Google Cloud, Europe)</li>
+          <li>Audio is forwarded to OpenAI's Whisper API for transcription</li>
+          <li>The transcript is analyzed by OpenAI's GPT-4o-mini</li>
+          <li>Audio is deleted — only the transcript and analysis are retained</li>
+        </ol>
+        <p><strong>Legal basis (GDPR):</strong> Consent (Art. 6(1)(a)) — you actively choose to record and submit. Contract performance (Art. 6(1)(b)) — processing is necessary to provide the service.</p>
+
+        <h2>4. Data Storage</h2>
+        <p>Data is stored in <strong>Firebase Firestore</strong> (Google Cloud, European Union). Data is associated with your anonymous UID — not with any personal identity. Data is retained until you choose to delete it.</p>
+
+        <h2>5. Third-Party Services</h2>
+        <h3>Google Cloud / Firebase</h3>
+        <p>Hosting, anonymous authentication, data storage, server-side processing. <a href="https://policies.google.com/privacy" target="_blank">Privacy policy</a>.</p>
+
+        <h3>OpenAI</h3>
+        <p>Audio transcription (Whisper API) and conversation analysis (GPT-4o-mini). API data is <strong>not used to train their models</strong>. <a href="https://openai.com/policies/privacy-policy" target="_blank">Privacy policy</a>.</p>
+
+        <p>We do not share data with any other third parties. No advertising, no analytics providers, no data brokers.</p>
+
+        <h2>6. Recording Consent</h2>
+        <p>Before recording, the App requires confirmation that all participants have consented. <strong>You are responsible</strong> for ensuring everyone is aware of and agrees to the recording.</p>
+
+        <h2>7. Your Rights</h2>
+        <table>
+          <tr><th>Right</th><th>How to Exercise</th></tr>
+          <tr><td><strong>Access</strong></td><td>View your conversations in the App</td></tr>
+          <tr><td><strong>Delete</strong></td><td>Delete conversations from within the App</td></tr>
+          <tr><td><strong>Withdraw consent</strong></td><td>Stop using the App and delete your data</td></tr>
+          <tr><td><strong>Data portability</strong></td><td>Contact hello@duetful.com</td></tr>
+          <tr><td><strong>Lodge a complaint</strong></td><td>Contact your local data protection authority</td></tr>
+        </table>
+
+        <h2>8. Data Security</h2>
+        <p>All transmissions use HTTPS. Audio is processed in-memory and deleted immediately. Data is stored in Google Cloud with enterprise-grade security. Anonymous auth means no password to compromise.</p>
+
+        <h2>9. Children's Privacy</h2>
+        <p>Duetful is not intended for anyone under 18. We do not knowingly collect data from children.</p>
+
+        <h2>10. International Transfers</h2>
+        <p>Data is stored in the EU. Audio sent to OpenAI may be processed in the United States under appropriate safeguards.</p>
+
+        <h2>11. Changes</h2>
+        <p>We may update this policy. Significant changes will be communicated through the App.</p>
+
+        <h2>12. Contact</h2>
+        <p><strong>Peter Ambrozy</strong><br>Email: <a href="mailto:hello@duetful.com">hello@duetful.com</a><br>Website: <a href="https://duetful.com">duetful.com</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Terms ───────────────────────────────────────────────────── -->
+  <div class="page" id="page-terms">
+    <div class="legal-page">
+      <div class="legal-header"><a href="#/">Back</a></div>
+      <div class="legal-content">
+        <h1>Terms &amp; Conditions</h1>
+        <p class="legal-meta">Effective date: February 12, 2026</p>
+
+        <p>These Terms govern your use of Duetful ("the App"), developed by Peter Ambrozy. By using the App, you agree to these Terms.</p>
+
+        <h2>1. About Duetful</h2>
+        <p>Duetful is a relationship communication tool that records conversations, transcribes them, and provides analysis based on communication science (the Gottman framework). <strong>Duetful is not a substitute for professional therapy, counseling, or medical advice.</strong></p>
+
+        <h2>2. Eligibility</h2>
+        <p>You must be at least 18 years old to use Duetful.</p>
+
+        <h2>3. Your Account</h2>
+        <p>Duetful uses anonymous authentication — no email, password, or personal information required. You are responsible for maintaining access to your device.</p>
+
+        <h2>4. Recording Consent</h2>
+        <p><strong>You are responsible</strong> for ensuring all participants have given informed consent to being recorded. Recording laws vary by jurisdiction. The in-app consent flow does not replace your legal obligation.</p>
+
+        <h2>5. Acceptable Use</h2>
+        <p>Use Duetful only for its intended purpose. Do not record anyone without consent, use the App for surveillance or harassment, or attempt to exploit the service.</p>
+
+        <h2>6. How the Service Works</h2>
+        <p>Audio is transmitted securely, transcribed via OpenAI Whisper, and analyzed via GPT-4o-mini. <strong>Audio is not stored</strong> — deleted immediately after transcription. Transcripts and analysis are stored in Firebase Firestore (EU).</p>
+        <p><strong>AI limitations:</strong> Results may contain errors or inaccuracies. Do not rely solely on Duetful's analysis for important relationship decisions.</p>
+
+        <h2>7. Intellectual Property</h2>
+        <p>The App is owned by Peter Ambrozy. You retain ownership of your content. You grant us a limited license to process your content solely for providing the service.</p>
+
+        <h2>8. Disclaimers</h2>
+        <p>The App is provided "as is" without warranties. Analysis is AI-generated and may not accurately reflect your relationship dynamics. Use results as a starting point for reflection, not definitive assessments.</p>
+
+        <h2>9. Limitation of Liability</h2>
+        <p>We are not liable for indirect, incidental, or consequential damages. Total liability shall not exceed the amount paid for the App in the preceding 12 months. We are not liable for actions taken based on the App's analysis.</p>
+
+        <h2>10. Termination</h2>
+        <p>You can stop using Duetful at any time. Delete your data from within the App before uninstalling. We may suspend access if you violate these Terms.</p>
+
+        <h2>11. Governing Law</h2>
+        <p>These Terms are governed by EU law. EU consumers retain mandatory consumer protection rights.</p>
+
+        <h2>12. Apple App Store</h2>
+        <p>These Terms are between you and Peter Ambrozy, not Apple. Apple has no obligation for maintenance, support, or warranty beyond the purchase price refund. Apple and its subsidiaries are third-party beneficiaries of these Terms.</p>
+
+        <h2>13. Contact</h2>
+        <p><strong>Peter Ambrozy</strong><br>Email: <a href="mailto:hello@duetful.com">hello@duetful.com</a><br>Website: <a href="https://duetful.com">duetful.com</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Support ─────────────────────────────────────────────────── -->
+  <div class="page" id="page-support">
+    <div class="legal-page">
+      <div class="legal-header"><a href="#/">Back</a></div>
+      <div class="legal-content support-box">
+        <h1>Support</h1>
+        <p>Need help with Duetful? Have feedback or questions? We'd love to hear from you.</p>
+        <a href="mailto:hello@duetful.com" class="support-email">hello@duetful.com</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─── Hash Router ─────────────────────────────────────────────────
+    function route() {
+      const hash = location.hash || '#/';
+      const pages = document.querySelectorAll('.page');
+      pages.forEach(p => p.classList.remove('active'));
+
+      let target = 'page-home';
+      if (hash === '#/privacy' || hash === '#/impressum') target = 'page-privacy';
+      else if (hash === '#/terms') target = 'page-terms';
+      else if (hash === '#/support') target = 'page-support';
+
+      document.getElementById(target).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', route);
+    route();
+
+    // ─── Particles ───────────────────────────────────────────────────
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.top = (60 + Math.random() * 40) + '%';
+      p.style.animationDuration = (8 + Math.random() * 12) + 's';
+      p.style.animationDelay = Math.random() * 10 + 's';
+      p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+      container.appendChild(p);
+    }
+  </script>
+</body>
+</html>
